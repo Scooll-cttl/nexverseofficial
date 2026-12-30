@@ -1,0 +1,18 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Database Premium Leo</title>
+<style>body{font:15px system-ui;background:#0d0a1f;color:#fff;max-width:520px;margin:auto;padding:16px}input,select,textarea,button{width:100%;box-sizing:border-box;margin:5px 0;padding:11px;border-radius:10px;font:inherit}li{margin:8px 0;word-break:break-all}[hidden]{display:none}</style>
+<div id="L"><h2>Login admin</h2><input id="u" placeholder="Nama"><input id="w" type="password" placeholder="Password"><button id="go">Masuk</button></div>
+<div id="A" hidden><h2>Database premium</h2><input id="nm" placeholder="Nama pembeli"><input id="dv" placeholder="ID perangkat (NX-...)"><select id="pk"><option value="1">1 hari - Rp2.000</option><option value="7">7 hari - Rp5.000</option><option value="0">Selamanya - Rp10.000</option></select><button id="mk">Buat kode (sudah dibayar)</button><textarea id="out" rows="5" readonly></textarea><ul id="ls"></ul><button id="ex">Salin cadangan database</button></div>
+<script>function sha(s){const K=[],H=[],r=(x,n)=>x>>>n|x<<32-n;for(let n=2,i=0;i<64;n++){let p=1;for(let d=2;d*d<=n;d++)if(n%d==0)p=0;if(p){if(i<8)H[i]=Math.sqrt(n)%1*2**32|0;K[i++]=Math.cbrt(n)%1*2**32|0}}
+const b=[...new TextEncoder().encode(s)],l=b.length*8;b.push(128);while(b.length%64!=56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(l/2**(i*8))&255);
+for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<64;i++)w[i]=i<16?b[o+4*i]<<24|b[o+4*i+1]<<16|b[o+4*i+2]<<8|b[o+4*i+3]:w[i-16]+(r(w[i-15],7)^r(w[i-15],18)^w[i-15]>>>3)+w[i-7]+(r(w[i-2],17)^r(w[i-2],19)^w[i-2]>>>10)|0;
+let [a,c,d,e,f,g,h,j]=H;for(let i=0;i<64;i++){const t=j+(r(f,6)^r(f,11)^r(f,25))+(f&g^~f&h)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&c^a&d^c&d)|0;j=h;h=g;g=f;f=e+t|0;e=d;d=c;c=a;a=t+u|0}[a,c,d,e,f,g,h,j].forEach((v,i)=>H[i]=H[i]+v|0)}
+return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+function mpow(b,e,m){let x=1n;while(e){if(e&1n)x=x*b%m;b=b*b%m;e>>=1n}return x}
+const N=BigInt('0xb93f13e541213b727bfec9d82285105dd2598c135e9cec5046ebd27acc94101d7bae9b546b803278ca3b06d03cd527974741c83a0f6eab07ea19017fd27a7aebb002a1df928ff313a9708e709c51b03c944df9fdb8474cc43e635e98701905dde08cec08f04f1b5811283c6e6c5074d2d27ed6f4792358df74ca94e05be5c3e9');
+const D=BigInt('0x958be998daf264167129687356b2cb5aa294edf3391f3fdb32d5f00e7897534729f0f4aebb363c08ad61e7873684f1b83bab4c642acf31bd6aec12fcc8c35df505739a944a773f927305a8c1415f38f1188f64a164397cb4c051b5f4d038c233cc481ddfb8ff65008db8e44f02a213776898f4c591a306192a49721ada06be31'),$=i=>document.getElementById(i);let db=[];try{db=JSON.parse(localStorage.getItem('leoDB'))||[]}catch(e){}
+const list=()=>{$('ls').textContent='';db.slice().reverse().forEach(r=>{const l=document.createElement('li');l.textContent=r.tgl+' | '+r.nama+' | '+r.id+' | '+r.paket+' | '+r.kode;$('ls').appendChild(l)})};
+$('go').onclick=()=>{if($('u').value.trim()=='leo'&&$('w').value=='2'){$('L').hidden=true;$('A').hidden=false;list()}else alert('Nama atau password salah')};
+$('mk').onclick=()=>{const id=$('dv').value.trim().toUpperCase(),h=+$('pk').value;if(!/^NX-[0-9A-F]{10}$/.test(id))return alert('ID perangkat tidak valid');const exp=h?Math.floor(Date.now()/1000)+h*86400:0,kode=exp.toString(36)+'.'+mpow(BigInt('0x'+sha(id+'|'+exp)),D,N).toString(16);
+$('out').value=kode;db.push({tgl:new Date().toLocaleDateString('id-ID'),nama:$('nm').value,id,paket:$('pk').selectedOptions[0].text,kode});try{localStorage.setItem('leoDB',JSON.stringify(db))}catch(e){alert('Database tidak bisa disimpan di browser ini. Salin cadangan.')}list()};
+$('ex').onclick=()=>{$('out').value=JSON.stringify(db);$('out').select();document.execCommand('copy')};
+</script></html>
